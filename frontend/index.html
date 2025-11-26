@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mondays - Smart Task Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F7F8FA;
+        }
+
+        /* Custom Scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #E2E8F0;
+            border-radius: 3px;
+        }
+
+        /* Smooth transitions */
+        .task-card {
+            transition: all 0.2s ease;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .active-task {
+            border-left: 4px solid #3B82F6;
+            background-color: #EFF6FF;
+        }
+    </style>
+</head>
+
+<body class="text-gray-700 overflow-hidden h-screen flex">
+
+    <!-- 1. LEFT SIDEBAR (Navigation) -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex flex-col flex-shrink-0">
+        <!-- Sidebar Header -->
+        <div class="p-4 border-b border-gray-100">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-sm"></i>
+                    </div>
+                    <span class="font-bold text-gray-800">Task Analyzer</span>
+                </div>
+                <i class="fas fa-plus text-xs text-gray-400 cursor-pointer"></i>
+            </div>
+        </div>
+
+        <!-- Strategy Toggles imitating 'Projects' -->
+        <nav class="flex-1 p-4">
+            <div class="space-y-1">
+                <button onclick="setStrategy('smart')"
+                    class="w-full flex items-center px-2 py-2 text-sm font-medium text-gray-600 rounded-md hover:bg-gray-50">
+                    <span class="w-3 h-3 rounded bg-purple-400 mr-3"></span> Smart Balance
+                </button>
+                <button onclick="setStrategy('deadline')"
+                    class="w-full flex items-center px-2 py-2 text-sm font-medium text-gray-600 rounded-md hover:bg-gray-50">
+                    <span class="w-3 h-3 rounded bg-red-400 mr-3"></span> Deadline Driven
+                </button>
+                <button onclick="setStrategy('impact')"
+                    class="w-full flex items-center px-2 py-2 text-sm font-medium text-gray-600 rounded-md hover:bg-gray-50">
+                    <span class="w-3 h-3 rounded bg-blue-400 mr-3"></span> High Impact
+                </button>
+                <button onclick="setStrategy('fast')"
+                    class="w-full flex items-center px-2 py-2 text-sm font-medium text-gray-600 rounded-md hover:bg-gray-50">
+                    <span class="w-3 h-3 rounded bg-teal-400 mr-3"></span> Fastest Wins
+                </button>
+            </div>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100">
+            <div class="flex items-center gap-2 text-gray-500 hover:text-gray-700 cursor-pointer">
+                <i class="fas fa-cog"></i>
+                <span class="text-sm font-medium">Settings</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 2. MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col min-w-0 bg-[#F7F8FA]">
+
+        <!-- Top Navigation Tabs -->
+        <nav class="bg-white border-b border-gray-200 flex items-center px-6 flex-shrink-0">
+            <div class="flex items-center gap-8">
+                <button id="tab-list" class="px-4 py-3 text-sm font-medium text-gray-800 border-b-2 border-gray-800">
+                    <i class="fas fa-list mr-2"></i>List
+                </button>
+            </div>
+        </nav>
+
+        <!-- Top Header -->
+        <header class="bg-white h-16 border-b border-gray-200 flex items-center justify-end px-6 flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <button onclick="document.getElementById('taskInputModal').classList.remove('hidden')"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm">
+                    <i class="fas fa-plus mr-2"></i>New Task
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="flex-1 overflow-hidden flex flex-col">
+            <!-- Breadcrumbs / Filters -->
+            <div class="px-8 pt-6 pb-2">
+                <div class="flex items-center gap-2 text-gray-800 text-xl font-bold mb-4">
+                    <div class="p-1.5 bg-pink-100 rounded-md text-pink-600">
+                        <span class="text-sm font-medium text-gray-600">Strategy:</span>
+                        <span id="currentStrategyDisplay" class="text-sm font-bold text-blue-600">Smart
+                            Balance</span>
+                    </div>
+                    <div class="text-xs text-gray-400 flex items-center gap-1">
+                        <i class="fas fa-chevron-left"></i> Today <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task List Scrollable Area -->
+        <div class="flex-1 overflow-y-auto px-8 pb-8 space-y-6" id="taskListContainer">
+            <!-- Dynamically populated by JS -->
+        </div>
+        </div>
+    </main>
+
+    <!-- 3. RIGHT PANEL (Details Overlay) -->
+    <aside id="detailsPanel"
+        class="w-[400px] bg-white border-l border-gray-200 flex flex-col flex-shrink-0 hidden lg:flex">
+        <!-- Panel Header -->
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+            <button id="markCompleteBtn"
+                onclick="toggleTaskComplete()"
+                class="bg-white border border-gray-200 text-gray-600 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                <i class="fas fa-check mr-1.5 text-green-500"></i> <span id="completeBtnText">Mark Complete</span>
+            </button>
+            <div class="flex items-center gap-3 text-gray-400">
+                <i class="fas fa-times hover:text-gray-600 cursor-pointer" onclick="closeDetails()"></i>
+            </div>
+        </div>
+
+        <!-- Panel Content -->
+        <div class="flex-1 overflow-y-auto p-6" id="panelContent">
+            <!-- Default Empty State -->
+            <div class="h-full flex flex-col items-center justify-center text-gray-400 text-center">
+                <i class="fas fa-tasks text-4xl mb-4 opacity-30"></i>
+                <p>Select a task from the list<br>to view smart analysis details.</p>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MODAL: Add Task -->
+    <div id="taskInputModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-30 z-50 flex items-center justify-center backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <h3 class="font-bold text-gray-700">Add New Task</h3>
+                <button onclick="document.getElementById('taskInputModal').classList.add('hidden')"
+                    class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="addTaskForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Task Title</label>
+                    <input type="text" id="inputTitle" required
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none"
+                        placeholder="e.g. Fix Login Bug">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Due Date</label>
+                        <input type="date" id="inputDate" required
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Hours Est.</label>
+                        <input type="number" id="inputHours" required min="1"
+                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none"
+                            placeholder="e.g. 3">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Importance (1-10)</label>
+                    <input type="range" id="inputImportance" min="1" max="10" value="5"
+                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-xs text-gray-400 mt-1">
+                        <span>Low</span>
+                        <span id="importanceValue">5</span>
+                        <span>High</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Description</label>
+                    <textarea id="inputDescription" rows="3"
+                        class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-400 outline-none resize-none"
+                        placeholder="Optional description of the task..."></textarea>
+                </div>
+                <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition shadow-md">Add
+                    & Analyze</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
